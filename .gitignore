@@ -1,0 +1,7 @@
+/LitePing.exe
+*.pdb
+/.vs/
+/bin/
+/obj/
+*.user
+*.suo
