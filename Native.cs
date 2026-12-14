@@ -50,6 +50,7 @@ namespace LitePing {
   }
  }
  internal class Options {
+  public bool AutoDesktop=true,AllDesktops=false;
   public int Seconds=4, Place=1, X, Y;
   public readonly System.Collections.Generic.HashSet<string> Enabled=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
   public readonly System.Collections.Generic.HashSet<string> Added=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -62,6 +63,8 @@ namespace LitePing {
     string k=line.Substring(0,split), v=line.Substring(split+1); int n;
     if(k=="on" && v.Length>0)Enabled.Add(v);
     if(k=="add" && v.Length>0)Added.Add(v);
+    if(k=="allDesktops")AllDesktops=v=="1";
+    if(k=="autoDesktop")AutoDesktop=v=="1";
     if(!int.TryParse(v,out n))continue;
     if(k=="seconds" && n>=3 && n<=5)Seconds=n;
     if(k=="place" && n>=-1 && n<=8)Place=n;
@@ -72,6 +75,8 @@ namespace LitePing {
   internal void Save(){
    Directory.CreateDirectory(Path.GetDirectoryName(PathName));
    var data=new System.Collections.Generic.List<string>{"seconds="+Seconds,"place="+Place,"x="+X,"y="+Y};
+   data.Add("allDesktops="+(AllDesktops?"1":"0"));
+   data.Add("autoDesktop="+(AutoDesktop?"1":"0"));
    foreach(string a in Added)data.Add("add="+a);
    foreach(string a in Enabled)data.Add("on="+a);
    var temp=PathName+".tmp";
@@ -81,3 +86,4 @@ namespace LitePing {
   }
  }
 }
+

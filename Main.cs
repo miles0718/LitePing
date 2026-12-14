@@ -14,10 +14,11 @@ using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("轻提醒")]
 [assembly: AssemblyDescription("任务栏闪烁时显示简短桌面提醒")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.4.0")]
 namespace LitePing {
  internal class MainApp {
   readonly Options opts=new Options();
+  DesktopWatcher desktops;
   readonly Dictionary<string,string> preset=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase){
    {"Weixin","微信"},{"WXWork","企业微信"},{"DingTalk","钉钉"},{"Feishu","飞书"},{"QQ","QQ"},
    {"TIM","TIM"},{"Lark","Lark"},{"Telegram","Telegram"},{"Teams","Microsoft Teams"},{"OUTLOOK","Outlook"},
@@ -181,6 +182,7 @@ namespace LitePing {
   void Toggle(){paused=!paused;flashes.Clear();tips.Clear();Status();}
   void Exit(){
    exiting=true;
+   if(desktops!=null)desktops.Stop();
    if(ready)Native.DeregisterShellHookWindow(hwnd);
    if(src!=null)src.RemoveHook(Hook);
    if(tray!=null){tray.Visible=false;tray.Dispose();}
@@ -197,6 +199,23 @@ namespace LitePing {
     Save();
    });
    Positions();
+   var autoDesk=Find<CheckBox>("AutoDesktop");
+   desktops=new DesktopWatcher(delegate(string text){
+    Find<TextBlock>("DesktopStatus").Text=text;
+   });
+   autoDesk.IsChecked=opts.AutoDesktop;
+   var all=Find<CheckBox>("AllDesktops");
+   all.IsChecked=opts.AllDesktops;all.IsEnabled=opts.AutoDesktop;
+   all.Click+=delegate{
+    opts.AllDesktops=all.IsChecked==true;
+    desktops.Set(opts.AutoDesktop,opts.AllDesktops);Save();
+   };
+   autoDesk.Click+=delegate{
+    all.IsEnabled=autoDesk.IsChecked==true;
+    opts.AutoDesktop=autoDesk.IsChecked==true;
+    desktops.Set(opts.AutoDesktop,opts.AllDesktops);Save();
+   };
+   desktops.Set(opts.AutoDesktop,opts.AllDesktops);
    Find<Button>("Pause").Click+=delegate{Toggle();};
    Find<Button>("Refresh").Click+=delegate{Refresh();};
    Find<Button>("Add").Click+=delegate{Add();};
@@ -233,3 +252,4 @@ namespace LitePing {
   }
  }
 }
+
